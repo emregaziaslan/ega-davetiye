@@ -39,6 +39,11 @@
     .cover .content{padding-top:clamp(40px,9vh,90px)}
     .cover .motto,.cover .date,.cover .full-date,.cover .map,.cover .venue,.cover .brand{display:none}
     .open{display:inline-flex;align-items:center;justify-content:center;min-height:50px;margin-top:clamp(28px,7vh,70px);padding:10px 25px;border:1.5px solid var(--ink);border-radius:42px;background:rgba(248,243,234,.96);color:var(--ink);font:700 1rem Jost,Arial,sans-serif;cursor:pointer}
+    .opening-video{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .45s ease}
+    .cover .content{position:relative;z-index:2;transition:opacity .35s ease,transform .6s ease}
+    .cover.opening .opening-video{opacity:1}
+    .cover.opening .content,.cover.opening .leaf{opacity:0;transition:opacity .35s ease}
+    .cover.closed{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .7s ease,visibility .7s ease}
     .cover{animation:arrive .7s ease-out both}
     .cover .names{animation:rise .9s .12s both}
     .open{animation:rise .9s .35s both}
@@ -54,13 +59,16 @@
 </head>
 <body>
   <main>
-    <section class="screen cover" aria-label="Davetiyenin açılış kapağı">
+    <section class="screen cover" id="kapak" aria-label="Davetiyenin açılış kapağı">
       <img class="art" src="https://dijital-davetiyem.com/sablon/test15/gorseller/zemin.webp" alt="Çiçekli bahçede el ele yürüyen gelin ve damat">
+      <video class="opening-video" muted playsinline preload="none" aria-hidden="true">
+        <source src="https://dijital-davetiyem.com/sablon/test15/gorseller/acilis.mp4" type="video/mp4">
+      </video>
       <i class="leaf" aria-hidden="true"></i><i class="leaf" aria-hidden="true"></i><i class="leaf" aria-hidden="true"></i>
       <div class="content">
         <p class="eyebrow">Nişanımıza davetlisiniz</p>
         <h1 class="names">HATİCE <span>&amp;</span> CANER</h1>
-        <button class="open" type="button" onclick="document.getElementById('davet').scrollIntoView({behavior:'smooth'})">Davetiyeyi aç</button>
+        <button class="open" type="button" onclick="gecisleAc(this)">Davetiyeyi aç</button>
       </div>
     </section>
     <section class="screen invitation" id="davet" aria-label="Hatice ve Caner'in nişan davetiyesi">
@@ -80,5 +88,26 @@
       <p class="brand">EGA Davetiye</p>
     </section>
   </main>
+  <script>
+    function gecisleAc(button){
+      const cover=document.getElementById('kapak');
+      const video=cover.querySelector('.opening-video');
+      const invitation=document.getElementById('davet');
+      const finish=()=>{
+        if(cover.classList.contains('closed')) return;
+        cover.classList.remove('opening');
+        cover.classList.add('closed');
+        invitation.scrollIntoView({behavior:'smooth'});
+      };
+      if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return;}
+      if(!video || !video.querySelector('source')){finish();return;}
+      button.disabled=true;
+      cover.classList.add('opening');
+      const backup=setTimeout(finish,10000);
+      video.addEventListener('ended',()=>{clearTimeout(backup);finish();},{once:true});
+      video.addEventListener('error',()=>{clearTimeout(backup);finish();},{once:true});
+      video.play().catch(()=>{clearTimeout(backup);finish();});
+    }
+  </script>
 </body>
 </html>
